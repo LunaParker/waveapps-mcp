@@ -23,6 +23,13 @@ describe('withProfileLock', () => {
     expect(existsSync(lockPath)).toBe(false);
   });
 
+  it('creates a missing config dir on a fresh install', async () => {
+    const nested = join(tmp, 'not-yet', 'sign-in.lock');
+    const seen = await withProfileLock(async () => existsSync(nested), { lockPath: nested });
+    expect(seen).toBe(true);
+    expect(existsSync(nested)).toBe(false);
+  });
+
   it('releases the lock when fn throws', async () => {
     await expect(withProfileLock(async () => { throw new Error('boom'); }, { lockPath })).rejects.toThrow('boom');
     expect(existsSync(lockPath)).toBe(false);
