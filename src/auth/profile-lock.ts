@@ -1,5 +1,5 @@
 import { mkdirSync, rmSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { configDir } from './credentials.js';
 
 export interface ProfileLockOptions {
@@ -25,6 +25,9 @@ export async function withProfileLock<T>(fn: () => Promise<T>, opts: ProfileLock
   const staleMs = opts.staleMs ?? 10 * 60_000;
   const pollMs = opts.pollMs ?? 1_000;
   const deadline = Date.now() + waitMs;
+
+  // A fresh install has no config dir yet; the lock itself must stay a non-recursive mkdir to be atomic.
+  mkdirSync(dirname(lockPath), { recursive: true, mode: 0o700 });
 
   for (;;) {
     try {
