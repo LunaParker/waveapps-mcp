@@ -20,6 +20,7 @@ from key_value.aio.wrappers.encryption import FernetEncryptionWrapper
 from waveapps_gateway.config import GatewayConfig
 
 SCOPES = ["openid", "email"]
+CLIENT_REDIRECTS = ["https://claude.ai/api/mcp/auth_callback", "http://localhost:*", "http://127.0.0.1:*"]
 STORAGE_SALT = "waveapps-gateway-oauth-storage"
 
 
@@ -62,5 +63,7 @@ def build_auth(config: GatewayConfig) -> GoogleProvider:
         required_scopes=SCOPES,
         jwt_signing_key=config.jwt_signing_key,
         client_storage=client_storage(config),
-        require_authorization_consent="remember",
+        # Asked every time, and only Claude or this computer can be sent a sign-in code.
+        require_authorization_consent=True,
+        allowed_client_redirect_uris=CLIENT_REDIRECTS,
     )
